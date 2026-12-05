@@ -98,7 +98,3 @@ Colunas do CSV resumido: `project`, `bug_id`, `buggy_commit`, `buggy_commit_date
 ├── gitbug_info.py
 └── examples/               # exemplos de JSON, CSV e rastro
 ```
-
-## Licença
-
-Defina a licença do projeto (por exemplo, MIT) no arquivo `LICENSE`.

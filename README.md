@@ -81,6 +81,41 @@ Colunas do CSV resumido: `project`, `bug_id`, `buggy_commit`, `buggy_commit_date
 
 `focal_methods` e `focal_is_public` são listas separadas por vírgula, na mesma ordem. `focal_is_public` usa `1` para método público e `0` para os demais. As assinaturas têm vírgula seguida de espaço (`f(int, int)`); os métodos são separados por vírgula sem espaço.
 
+## Exemplos de saída
+
+Planilhas com o CSV gerado pelo `--draw` de cada script:
+
+- [Defects4J (`d4j_bug_info.py`)](https://docs.google.com/spreadsheets/d/1mhWg74DBw2wGl2cb7R0KcA5SyeWWL5zI0rk5ZOuRtAQ/edit?usp=sharing)
+- [GitBug-Java (`gitbug_info.py`)](https://docs.google.com/spreadsheets/d/1xoL_mFCVLI69yj_hlhvKp8dWzAixJktEG6k2TnXhnpE/edit?usp=sharing)
+
+Exemplo do Defects4J (hashes abreviados para 7 caracteres e datas sem o horário; a planilha tem os valores completos):
+
+| project | bug_id | buggy_commit | buggy_commit_date | fixed_commit | fixed_commit_date | focal_methods | focal_is_public |
+|---|---|---|---|---|---|---|---|
+| Codec | Codec-11 | 9999937 | 2012-03-02 | 7e8c20b | 2012-03-07 | `org.apache.commons.codec.net.QuotedPrintableCodec.decodeQuotedPrintable(byte[])` | 1 |
+| Codec | Codec-12 | caa142d | 2012-03-18 | 1fc451c | 2012-03-19 |  |  |
+| Codec | Codec-17 | 1a4d9cc | 2016-11-19 | d2f2709 | 2017-03-26 | `org.apache.commons.codec.binary.StringUtils.newStringIso8859_1(byte[])` | 1 |
+| Gson | Gson-5 | af68d70 | 2016-01-18 | 8383f5c | 2016-02-02 |  |  |
+| Gson | Gson-13 | 41e48f7 | 2017-04-18 | 9a24219 | 2017-04-19 |  |  |
+| Gson | Gson-16 | ee691fb | 2017-07-21 | 03a72e7 | 2017-07-31 |  |  |
+| Collections | Collections-3 | 3f09772 | 2006-07-18 | 66c4b99 | 2006-08-02 |  |  |
+| Collections | Collections-6 | 95a3fec | 2007-08-19 | 1d56105 | 2007-08-20 |  |  |
+| Collections | Collections-27 | 7a72b19 | 2015-11-14 | 3eee44c | 2015-11-14 |  |  |
+| Mockito | Mockito-14 | c478a88 | 2010-03-17 | 9b2cf80 | 2010-03-17 | `org.mockito.internal.MockHandler.handle(Invocation)` | 1 |
+| Mockito | Mockito-16 | 188cbae | 2009-11-21 | 620f8fa | 2009-11-22 |  |  |
+| Mockito | Mockito-38 | a663d2f | 2009-06-20 | c1f2c4e | 2009-07-09 | `org.mockito.internal.verification.argumentmatching.ArgumentMatchingTool.toStringEquals(Matcher, Object)` | 0 |
+| JacksonXml | JacksonXml-3 | 23ab583 | 2016-08-18 | 79a4b57 | 2016-08-18 |  |  |
+| JacksonXml | JacksonXml-4 | 4c6a8b9 | 2016-11-14 | 2c5f6f4 | 2016-11-14 |  |  |
+| JacksonXml | JacksonXml-6 | 17f3969 | 2018-12-05 | 8fd9463 | 2018-12-05 |  |  |
+
+Exemplo do GitBug-Java (bug com método focal):
+
+| project | bug_id | buggy_commit | buggy_commit_date | fixed_commit | fixed_commit_date | focal_methods | focal_is_public |
+|---|---|---|---|---|---|---|---|
+| traccar-traccar | traccar-traccar-046076aeb6f0 | 2ed386e | 2023-01-02 | 046076a | 2023-01-03 | `org.traccar.protocol.Gt06ProtocolDecoder.decodeBasic(Channel, SocketAddress, ByteBuf)` | 0 |
+
+Nos dois exemplos, as linhas com `focal_methods` e `focal_is_public` vazios são bugs sem método focal (veja as observações abaixo).
+
 ## Observações
 
 - **Tempo.** No GitBug-Java, a execução dos testes (`gitbug-java run`) é a etapa mais lenta: roda o workflow inteiro do projeto no Docker. Checkouts e relatórios são reaproveitados, então repetir o comando com a mesma `--seed` retoma de onde parou.
@@ -98,3 +133,7 @@ Colunas do CSV resumido: `project`, `bug_id`, `buggy_commit`, `buggy_commit_date
 ├── gitbug_info.py
 └── examples/               # exemplos de JSON, CSV e rastro
 ```
+
+## Licença
+
+Defina a licença do projeto (por exemplo, MIT) no arquivo `LICENSE`.

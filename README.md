@@ -133,7 +133,3 @@ Nos dois exemplos, as linhas com `focal_methods` e `focal_is_public` vazios são
 ├── gitbug_info.py
 └── examples/               # exemplos de JSON, CSV e rastro
 ```
-
-## Licença
-
-Defina a licença do projeto (por exemplo, MIT) no arquivo `LICENSE`.

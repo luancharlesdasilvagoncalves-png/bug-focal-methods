@@ -1,17 +1,18 @@
 # bug-focal-methods
 
-Ferramentas em linha de comando que, a partir de um bug de um benchmark Java, identificam o **método focal**: o método que a correção alterou e que aparece na pilha de falha dos testes que reproduzem o bug. Também coletam os dados do bug (commits, arquivos e métodos alterados, datas, histórico) e os exportam em JSON, CSV e Markdown.
+Ferramentas em linha de comando que, a partir de um bug de um benchmark (Java ou Python), identificam o **método focal**: o método que a correção alterou e que aparece na pilha de falha dos testes que reproduzem o bug. Também coletam os dados do bug (commits, arquivos e métodos alterados, datas, histórico) e os exportam em JSON, CSV e Markdown.
 
 | Script | Benchmark | Identificador do bug |
 |---|---|---|
 | `d4j_bug_info.py` | [Defects4J](https://github.com/rjust/defects4j) | `Math-1`, ou `Math 1` |
 | `gitbug_info.py` | [GitBug-Java](https://github.com/gitbugactions/gitbug-java) | `jhy-jsoup-29be991198d3`, ou `jhy-jsoup 29be99` |
+| `swebench_info.py` | [SWE-bench](https://github.com/SWE-bench/SWE-bench) (Python) | `astropy__astropy-12907` |
 
-Os dois têm as mesmas funções e quase as mesmas opções.
+Os três têm as mesmas funções e quase as mesmas opções.
 
 ## O que fazem
 
-- **Método focal.** Um método é focal se (1) contém uma linha da pilha de falha de um teste de gatilho, executado na versão buggy, e (2) foi alterado pela correção. Frames de testes, JUnit, build e JDK não contam. Métodos criados pela correção ficam de fora.
+- **Método focal.** Um método é focal se (1) contém uma linha da pilha de falha de um teste de gatilho, executado na versão buggy, e (2) foi alterado pela correção. Frames de testes, do runner (JUnit, pytest...), de build e da biblioteca padrão não contam. Métodos criados pela correção ficam de fora.
 - **Dados completos do bug em JSON:** commits buggy e fixed, relatório (issue ou PR), testes de gatilho, arquivos e métodos afetados com assinatura e visibilidade, mudanças fora de métodos e informações temporais.
 - **Rastro do bug (`--trace`):** para cada teste de gatilho, a linha que falha, a pilha de chamadas com trechos de código e a ligação com a correção, em `<bug>_trace.md`.
 - **Verificação (`--verify`):** executa buggy e fixed e confere se os testes de gatilho falham antes e passam depois.
@@ -21,11 +22,13 @@ Os dois têm as mesmas funções e quase as mesmas opções.
 
 ## Requisitos
 
-Comuns: Python 3.10 ou superior, `git` e `pip install tree-sitter tree-sitter-java`.
+Comuns: Python 3.10 ou superior e `git`. Os scripts Java (`d4j_bug_info.py`, `gitbug_info.py`) também exigem `pip install tree-sitter tree-sitter-java`; o `swebench_info.py` usa o módulo `ast` do Python.
 
 **Defects4J:** Defects4J instalado e com `init.sh` executado (`--d4j-home` ou `$D4J_HOME`), além de Java 11 e Perl.
 
 **GitBug-Java:** GitBug-Java instalado, com `gitbug-java setup` concluído (`--gitbug-home` ou `$GITBUG_HOME`), Docker em execução sem `sudo` e execução dentro do ambiente Python (Poetry) do GitBug-Java.
+
+**SWE-bench:** `pip install swebench datasets` (swebench 5 ou superior), Docker em execução e máquina x86_64 (as imagens são grandes). Acesso ao GitHub para o clone parcial do repositório e, opcionalmente, para a API (`GITHUB_TOKEN` evita o limite de requisições). Só instâncias em Python (SWE-bench, `_Lite`, `_Verified`).
 
 O modo projeto real não exige nenhum dos benchmarks.
 
@@ -35,6 +38,7 @@ O modo projeto real não exige nenhum dos benchmarks.
 # um bug
 python3 d4j_bug_info.py Math-1 --csv --trace
 python3 gitbug_info.py jhy-jsoup-29be991198d3 --csv --trace
+python3 swebench_info.py astropy__astropy-12907 --csv --trace
 
 # com verificação de reprodução e código dos métodos
 python3 gitbug_info.py jhy-jsoup-29be991198d3 --verify --with-source --output ./dados
@@ -42,6 +46,7 @@ python3 gitbug_info.py jhy-jsoup-29be991198d3 --verify --with-source --output ./
 # sorteio: 3 projetos e até 5 bugs de cada, em um CSV
 python3 d4j_bug_info.py --draw --csv --n-projects 3 --n-bugs 5
 python3 gitbug_info.py  --draw --csv --n-projects 3 --n-bugs 5 --min-bugs 5 --seed 7
+python3 swebench_info.py --draw --csv --n-projects 3 --n-bugs 5 --dataset SWE-bench/SWE-bench_Lite
 
 # projeto real
 python3 d4j_bug_info.py --project-path ./meu-projeto --source-file src/main/java/p/A.java --line 42
@@ -66,10 +71,19 @@ Só no `gitbug_info.py`:
 | Opção | Efeito |
 |---|---|
 | `--gitbug-home`, `--python` | Pasta do GitBug-Java e interpretador do seu ambiente |
+| `--act-cache-dir` | Cache do act |
 | `--no-run` | Não executa testes: sem pilha e **sem método focal** |
 | `--rerun` | Ignora os relatórios já coletados e executa de novo |
 | `--timeout MIN` | Limite por execução, em minutos |
 | `--min-bugs N` | Com `--draw`: só sorteia projetos com pelo menos N bugs |
+
+Só no `swebench_info.py` (`--no-run`, `--rerun`, `--timeout` e `--min-bugs` valem como no GitBug-Java):
+
+| Opção | Efeito |
+|---|---|
+| `--dataset`, `--split` | Dataset (nome no Hugging Face ou arquivo `.json`/`.jsonl`/`.parquet`; padrão `SWE-bench/SWE-bench_Lite`) e split |
+| `--workdir DIR` | Clones, árvores e logs (padrão `~/swebench_work`) |
+| `--no-github` | Não consulta a API do GitHub (sem commit e data de integração do PR) |
 
 ## Saídas
 
@@ -114,12 +128,14 @@ Exemplo do GitBug-Java (bug com método focal):
 |---|---|---|---|---|---|---|---|
 | traccar-traccar | traccar-traccar-046076aeb6f0 | 2ed386e | 2023-01-02 | 046076a | 2023-01-03 | `org.traccar.protocol.Gt06ProtocolDecoder.decodeBasic(Channel, SocketAddress, ByteBuf)` | 0 |
 
-Nos dois exemplos, as linhas com `focal_methods` e `focal_is_public` vazios são bugs sem método focal (veja as observações abaixo).
+Ainda não há planilha de exemplo do SWE-bench (gere uma com `swebench_info.py --draw --csv`). Nos exemplos acima, as linhas com `focal_methods` e `focal_is_public` vazios são bugs sem método focal (veja as observações abaixo).
 
 ## Observações
 
 - **Tempo.** No GitBug-Java, a execução dos testes (`gitbug-java run`) é a etapa mais lenta: roda o workflow inteiro do projeto no Docker. Checkouts e relatórios são reaproveitados, então repetir o comando com a mesma `--seed` retoma de onde parou.
 - **Bugs sem método focal.** Acontece quando a falha ocorre em método não alterado pela correção, quando o teste não falha na execução local ou com `--no-run`. O JSON explica o motivo em `focal_evidence`.
+- **SWE-bench: commits.** O dataset não traz o commit da correção. `buggy_commit` é o `base_commit` e `fixed_commit` é o `merge_commit_sha` do PR, obtido na API do GitHub. A versão buggy é o `base_commit` com o `test_patch` aplicado. No sorteio, "projeto" é o repositório (o Lite tem 12).
+- **SWE-bench: execução.** Os testes rodam pelo harness oficial no Docker; as pilhas vêm dos tracebacks do log (pytest, Django e SymPy). Funções e métodos Python são indexados; visibilidade por nome: sem sublinhado = público, `_x` e `__x` = não público.
 - **GitBug-Java: tamanho do sorteio.** Só dois projetos têm 20 ou mais bugs (de 55 projetos e 199 bugs); `--n-bugs` é um máximo por projeto.
 
 ## Estrutura do repositório
@@ -128,8 +144,9 @@ Nos dois exemplos, as linhas com `focal_methods` e `focal_is_public` vazios são
 .
 ├── README.md
 ├── LICENSE
-├── requirements.txt        # tree-sitter, tree-sitter-java
+├── requirements.txt        # tree-sitter, tree-sitter-java (scripts Java); swebench, datasets (SWE-bench)
 ├── d4j_bug_info.py
 ├── gitbug_info.py
+├── swebench_info.py
 └── examples/               # exemplos de JSON, CSV e rastro
 ```

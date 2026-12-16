@@ -128,7 +128,7 @@ Exemplo do GitBug-Java (bug com método focal):
 |---|---|---|---|---|---|---|---|
 | traccar-traccar | traccar-traccar-046076aeb6f0 | 2ed386e | 2023-01-02 | 046076a | 2023-01-03 | `org.traccar.protocol.Gt06ProtocolDecoder.decodeBasic(Channel, SocketAddress, ByteBuf)` | 0 |
 
-Ainda não há planilha de exemplo do SWE-bench (gere uma com `swebench_info.py --draw --csv`). Nos exemplos acima, as linhas com `focal_methods` e `focal_is_public` vazios são bugs sem método focal (veja as observações abaixo).
+Nos exemplos acima, as linhas com `focal_methods` e `focal_is_public` vazios são bugs sem método focal (veja as observações abaixo).
 
 ## Observações
 

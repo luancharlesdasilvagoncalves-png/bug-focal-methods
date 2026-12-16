@@ -6,7 +6,7 @@ Ferramentas em linha de comando que, a partir de um bug de um benchmark (Java ou
 |---|---|---|
 | `d4j_bug_info.py` | [Defects4J](https://github.com/rjust/defects4j) | `Math-1`, ou `Math 1` |
 | `gitbug_info.py` | [GitBug-Java](https://github.com/gitbugactions/gitbug-java) | `jhy-jsoup-29be991198d3`, ou `jhy-jsoup 29be99` |
-| `swebench_info.py` | [SWE-bench](https://github.com/SWE-bench/SWE-bench) (Python) | `astropy__astropy-12907` |
+| `swebench_info.py` | [SWE-bench](https://github.com/SWE-bench/SWE-bench) | `astropy__astropy-12907` |
 
 Os três têm as mesmas funções e quase as mesmas opções.
 
